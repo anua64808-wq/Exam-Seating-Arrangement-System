@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=20261011d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Faculty Login</title>
+    <style>
+        .login-container {
+            max-width: 500px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #1f2937;
+        }
+
+        .login-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 8px;
+            width: 100%;
+            color: white;
+            transition: transform 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+        .login-info {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 2rem;
+        }
+
+        .login-info h6 {
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .login-info p {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    {% include 'header.html' %}
+
+    <div class="container-fluid">
+        <div class="login-container">
+            <div class="login-header">
+                <h2>👨‍🏫 Faculty Login</h2>
+                <p>Access your faculty dashboard and invigilator schedule</p>
+            </div>
+
+            <form method="POST" action="/sch/faclogin/">
+                {% csrf_token %}
+
+                <div class="form-group mb-3">
+                    <label for="username" class="form-label">👤 Faculty ID (Username)</label>
+                    <input type="text" name="username" id="username" class="form-control" placeholder="Enter your Faculty ID" required>
+                    <small class="text-secondary">Your Faculty ID is your username</small>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="password" class="form-label">🔒 Password</label>
+                    <input type="password" name="password" id="password" class="form-control" placeholder="Enter your password" required>
+                    <small class="text-secondary">Default password: Faculty ID + last 4 characters of your name</small>
+                </div>
+
+                <button type="submit" class="btn btn-login mb-3">
+                    🚀 Login to Dashboard
+                </button>
+
+                <div class="text-center mb-3">
+                    <a href="/" class="text-decoration-none">← Back to Home</a>
+                </div>
+            </form>
+
+            <div class="login-info">
+                <h6>ℹ️ Default Credentials</h6>
+                <p><strong>Username:</strong> Your Faculty ID number</p>
+                <p><strong>Password:</strong> Faculty ID + Last 4 chars of Name (e.g., 101Smith → 101mith)</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+                <div class="text-center mt-4">
+                    <small style="color: black;">
+                        🔐 Secure login for faculty members only
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

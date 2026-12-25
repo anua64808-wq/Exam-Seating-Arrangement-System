@@ -1,0 +1,352 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=20261011d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Admin Dashboard</title>
+    <style>
+        .ticket-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .ticket-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .ticket-body {
+            padding: 1.5rem;
+        }
+
+        .ticket-info {
+            margin-bottom: 1rem;
+        }
+
+        .ticket-info label {
+            font-weight: 600;
+            color: #1f2937;
+            display: inline-block;
+            width: 120px;
+        }
+
+        .ticket-info value {
+            color: #6b7280;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #86ede6 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem 0;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .btn-group-admin {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-group-admin .btn {
+            margin: 0;
+        }
+
+        .no-tickets {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .no-tickets .alert {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .ticket-footer {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .ticket-description {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    {% include 'header.html' %}
+
+    <div class="container-fluid">
+        <div class="page-wrapper fade-in">
+            <div class="dashboard-header">
+                <div>
+                    <h1>👨‍💼 Admin Dashboard</h1>
+                    <p class="mb-0" style="color: #6b7280;">Review and manage malpractice incidents reported during examinations</p>
+                </div>
+                <div class="btn-group-admin">
+                    <a href="{% url 'rooms_data' %}" class="btn btn-primary">
+                        🏫 Add Room Data
+                    </a>
+                    <a href="{% url 'export_faculty' %}" class="btn btn-success">
+                        📊 Download Faculty Data
+                    </a>
+                    <form method="get" action="{% url 'export_students' %}" class="d-inline-flex align-items-center gap-2 ms-2">
+                        <select name="dept" class="form-select form-select-sm" aria-label="Select department for student export">
+                            <option value="all">All Departments</option>
+                            <option value="1">CSE</option>
+                            <option value="2">ISE</option>
+                            <option value="3">ECE</option>
+                            <option value="4">Mech</option>
+                            <option value="5">Civil</option>
+                            <option value="6">EEE</option>
+                        </select>
+                        <button type="submit" class="btn btn-warning">
+                            🧾 Download Student Data
+                        </button>
+                    </form>
+                    <a href="/" class="btn btn-info">
+                        🏠 Home
+                    </a>
+                </div>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-number">{{ total_rooms|default:0 }}</div>
+                    <div class="stat-label">Total Rooms</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ available_rooms|default:0 }}</div>
+                    <div class="stat-label">Available Rooms</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ faculty_count|default:0 }}</div>
+                    <div class="stat-label">Faculty Count</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ max_seats_per_room|default:35 }}</div>
+                    <div class="stat-label">Max Seats / Room</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ tickets|length }}</div>
+                    <div class="stat-label">Active Tickets</div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">🏢 Rooms by Floor</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if room_by_floor %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Floor</th>
+                                                <th>Rooms</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for floor in room_by_floor %}
+                                            <tr>
+                                                <td>Floor {{ floor.floor_number }}</td>
+                                                <td>{{ floor.room_count }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">No room floor data available.</p>
+                            {% endif %}
+                            <div class="mt-3 text-muted small">
+                                <strong>Note:</strong> Each room supports up to 35 seats.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">👥 Students by Branch</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if student_by_branch %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Branch</th>
+                                                <th>Students</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for branch in student_by_branch %}
+                                            <tr>
+                                                <td>{{ branch.branch_name }}</td>
+                                                <td>{{ branch.student_count }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">No student data available.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 2rem; margin-bottom: 1.5rem; color: #1f2937;">🚨 Malpractice Tickets</h2>
+
+            {% if tickets %}
+                <div class="dashboard-grid">
+                    {% for tks in tickets %}
+                    <div class="ticket-card">
+                        <div class="ticket-header">
+                            <h5 class="mb-0">🎫 Ticket #{{ forloop.counter }} - {{ tks.RollNo }}</h5>
+                        </div>
+                        <div class="ticket-body">
+                            <div class="ticket-info">
+                                <label>Student ID:</label>
+                                <span>{{ tks.RollNo }}</span>
+                            </div>
+                            <div class="ticket-info">
+                                <label>Incident Type:</label>
+                                <span>{{ tks.MalMethod }}</span>
+                            </div>
+
+                            <div class="ticket-description">
+                                <strong>📋 Description:</strong>
+                                <p>{{ tks.Description }}</p>
+                            </div>
+
+                            <div class="action-buttons">
+                                <form action="/sch/admindash/" method="post" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <button type="submit" name="ticketid" class="btn btn-danger btn-sm" value="{{ tks.RollNo }}" onclick="return confirm('Are you sure you want to delete this ticket?');">
+                                        🗑️ Delete Ticket
+                                    </button>
+                                </form>
+                                <button class="btn btn-secondary btn-sm" onclick="this.disabled=true;this.textContent='📋 Copied';window.setTimeout(()=>{this.disabled=false;this.textContent='📋 Copy Details';}, 2000);" 
+                                    style="cursor: pointer;">
+                                    📋 Copy Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="alert alert-warning" role="alert">
+                    <h5>📌 Action Items</h5>
+                    <ul class="mb-0">
+                        <li>Review all reported malpractice incidents</li>
+                        <li>Investigate the allegations thoroughly</li>
+                        <li>Take appropriate disciplinary action as per regulations</li>
+                        <li>Document all actions and maintain records</li>
+                        <li>Delete tickets once resolved and documented</li>
+                    </ul>
+                </div>
+
+            {% else %}
+                <div class="no-tickets">
+                    <div class="alert alert-success" role="alert">
+                        <h4>✅ No Malpractice Tickets</h4>
+                        <p style="margin: 0.5rem 0 0 0;">All examinations are running smoothly with no reported incidents.</p>
+                    </div>
+                    <div class="mt-3">
+                        <p style="color: #6b7280;">System is in excellent condition - no administrative action required.</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="mt-4 alert alert-info">
+                <h5>📖 Guidelines for Ticket Management</h5>
+                <ul class="mb-0">
+                    <li><strong>Investigation:</strong> Investigate each report thoroughly before taking action</li>
+                    <li><strong>Evidence:</strong> Gather supporting evidence and interview witnesses if necessary</li>
+                    <li><strong>Documentation:</strong> Maintain detailed records of investigations and outcomes</li>
+                    <li><strong>Communication:</strong> Inform students and faculty of actions taken</li>
+                    <li><strong>Appeal:</strong> Allow students to appeal disciplinary decisions</li>
+                    <li><strong>Confidentiality:</strong> Handle all reports with appropriate confidentiality</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+

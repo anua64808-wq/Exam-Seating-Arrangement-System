@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.xlsx
+/assets/
+/rabbitmq-server-4.2.5.exe
+/tmp_find_rabbitmq_installer.py

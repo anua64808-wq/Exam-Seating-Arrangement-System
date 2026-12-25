@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f6f4">
+    <title>Exam Operations | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=20261011d">
+</head>
+<body class="portal-page">
+    {% include 'header.html' %}
+    <main class="portal-main">
+        <section class="portal-intro" aria-labelledby="portal-title">
+            <div class="portal-intro-copy">
+                <p class="portal-eyebrow">COLLEGE EXAM ADMINISTRATION</p>
+                <h1 id="portal-title">Exam Seating Arrangement</h1>
+                <p class="portal-description">A single workspace for student data, exam halls, seating plans, and invigilation.</p>
+                <div class="portal-intro-actions">
+                    <a class="portal-primary-action" href="{% url 'home' %}">
+                        <span>Open seating arrangement</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                    <a class="portal-secondary-action" href="#modules-title">Browse all modules</a>
+                </div>
+            </div>
+            <aside class="portal-preview" aria-label="Example seating plan preview">
+                <div class="portal-preview-header">
+                    <span class="portal-preview-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 10h18M3 15h18"/></svg>
+                    </span>
+                    <span>
+                        <strong>Seating plan</strong>
+                        <small>Example layout</small>
+                    </span>
+                    <span class="portal-preview-status">PREVIEW</span>
+                </div>
+                <div class="portal-preview-room">EXAM HALL <strong>A — 01</strong></div>
+                <div class="portal-seat-grid" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="portal-preview-legend"><span></span> Seat layout illustration</div>
+            </aside>
+        </section>
+        <section class="portal-modules" aria-labelledby="modules-title">
+            <div class="portal-section-heading">
+                <div>
+                    <p class="portal-eyebrow">WORKSPACE</p>
+                    <h2 id="modules-title">Choose a module</h2>
+                </div>
+                <span class="portal-module-count">06 MODULES</span>
+            </div>
+            <div class="portal-grid">
+                <a class="portal-card portal-card-green" href="{% url 'input' %}">
+                    <span class="portal-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l4 4v12H4V4h4Z"/><path d="M14 4v5h6M8 13h8M8 17h8"/></svg>
+                    </span>
+                    <span class="portal-card-content">
+                        <span class="portal-card-title">Student Management</span>
+                        <span class="portal-card-description">Import student records and subject data from Excel.</span>
+                    </span>
+                    <span class="portal-card-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="portal-card portal-card-coral" href="{% url 'rooms_data' %}">
+                    <span class="portal-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/></svg>
+                    </span>
+                    <span class="portal-card-content">
+                        <span class="portal-card-title">Room Management</span>
+                        <span class="portal-card-description">Set room numbers, floors, availability, and seat capacity.</span>
+                    </span>
+                    <span class="portal-card-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="portal-card portal-card-blue" href="{% url 'home' %}">
+                    <span class="portal-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 10h18M3 15h18"/></svg>
+                    </span>
+                    <span class="portal-card-content">
+                        <span class="portal-card-title">Seating Arrangement</span>
+                        <span class="portal-card-description">Select departments and halls, then generate and export a seating plan.</span>
+                    </span>
+                    <span class="portal-card-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="portal-card portal-card-gold" href="{% url 'facsch' %}">
+                    <span class="portal-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </span>
+                    <span class="portal-card-content">
+                        <span class="portal-card-title">Invigilator Scheduling</span>
+                        <span class="portal-card-description">Configure exam days, rooms, and sessions to create a faculty schedule.</span>
+                    </span>
+                    <span class="portal-card-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="portal-card portal-card-violet" href="{% url 'bulk_student_qr' %}">
+                    <span class="portal-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2h-2z"/></svg>
+                    </span>
+                    <span class="portal-card-content">
+                        <span class="portal-card-title">Student Notifications</span>
+                        <span class="portal-card-description">Create downloadable student QR codes; send seating notices from generated plans.</span>
+                    </span>
+                    <span class="portal-card-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="portal-card portal-card-slate" href="{% url 'admindash' %}">
+                    <span class="portal-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V7M16 15V9M20 15V5"/></svg>
+                    </span>
+                    <span class="portal-card-content">
+                        <span class="portal-card-title">Reports &amp; Exports</span>
+                        <span class="portal-card-description">Review room and seating summaries, incidents, and download data sheets.</span>
+                    </span>
+                    <span class="portal-card-arrow" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
+        <footer class="portal-footer">
+            <span>Exam Operations Portal</span>
+            <span>Seating · Scheduling · Student services</span>
+        </footer>
+    </main>
+</body>
+</html>

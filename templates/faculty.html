@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=20261011d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Faculty Information</title>
+</head>
+<body>
+    {% include 'header.html' %}
+
+    <div class="container-fluid">
+        <div class="page-wrapper fade-in">
+            <div class="dashboard-header">
+                <h1>👨‍🏫 Faculty Information Upload</h1>
+                <p class="mb-0">Upload faculty data for invigilator scheduling and assignment</p>
+            </div>
+
+            <div class="form-container slide-in-left">
+                <h3 class="text-center mb-4">📤 Upload Faculty Data</h3>
+                <form action="/sch/input/" method="POST" enctype="multipart/form-data" class="fade-in">
+                    {% csrf_token %}
+
+                    {% if error %}
+                        <div class="alert alert-danger mb-4">
+                            <h5>❌ Upload Error</h5>
+                            <p class="mb-0">{{ error }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if success %}
+                        <div class="alert alert-success mb-4">
+                            <h5>✅ Upload Successful</h5>
+                            <p class="mb-0">{{ success }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label for="faculty" class="form-label">👨‍🏫 Faculty Information File</label>
+                        <input type="file" accept=".xlsx,.xls" class="form-control" id="faculty" placeholder="Faculty File" name="faculty" required>
+                        <small class="text-secondary">Upload the faculty data file (XLSX/XLS format) with complete faculty profiles</small>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">
+                            📤 Upload Faculty Data
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            🔄 Reset Form
+                        </button>
+                        <a href="/sch" class="btn btn-info">
+                            📅 Scheduling
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="alert alert-info mt-4">
+                <h5>📋 Faculty File Format Requirements</h5>
+                <ul class="mb-0">
+                    <li><strong>Required Columns:</strong> FacultyId, Name, Dept, Phone, Email, Working, WorkingHours</li>
+                    <li><strong>Format:</strong> Excel files (.xlsx or .xls) with proper headers</li>
+                    <li><strong>Working Hours:</strong> Specify available hours for invigilation duties</li>
+                    <li><strong>Department:</strong> Must match the department codes used in student data</li>
+                </ul>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-number">20+</div>
+                        <div class="stat-label">Faculty Members</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-number">6</div>
+                        <div class="stat-label">Departments</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

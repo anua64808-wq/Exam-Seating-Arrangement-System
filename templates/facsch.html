@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=20261011d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Faculty Scheduling</title>
+</head>
+<body class="scheduler-page">
+    {% include 'header.html' %}
+    <main class="container-fluid scheduler-shell">
+        <header class="scheduler-heading">
+            <div>
+                <p class="scheduler-eyebrow">EXAM PLANNING</p>
+                <h1>Invigilator Scheduling</h1>
+                <p>Choose faculty, exam rooms, and sessions to build a balanced duty roster.</p>
+            </div>
+            <a class="btn btn-outline-light" href="/sch/input/">Manage Faculty</a>
+        </header>
+
+        <form method="post" action="{% url 'facsch' %}" class="scheduler-layout">
+            {% csrf_token %}
+            <section class="scheduler-panel" aria-labelledby="schedule-setup-title">
+                <div class="scheduler-panel-heading">
+                    <div>
+                        <p class="scheduler-eyebrow">CONFIGURATION</p>
+                        <h2 id="schedule-setup-title">Exam details</h2>
+                    </div>
+                    <span class="scheduler-step">01</span>
+                </div>
+
+                {% if error %}
+                    <div class="alert alert-danger" role="alert">{{ error }}</div>
+                {% endif %}
+
+                <div class="scheduler-fields">
+                    <div class="scheduler-field scheduler-field-wide">
+                        <label for="exam_name">Exam name</label>
+                        <input class="form-control" id="exam_name" name="exam_name" value="{{ exam_name }}" maxlength="100" required>
+                    </div>
+                    <div class="scheduler-field">
+                        <label for="start_date">First exam date</label>
+                        <input class="form-control" type="date" id="start_date" name="start_date" value="{{ start_date }}" required>
+                    </div>
+                    <div class="scheduler-field">
+                        <label for="days">Exam days</label>
+                        <input class="form-control" type="number" id="days" name="days" min="1" max="60" value="{{ days }}" required>
+                    </div>
+                    <div class="scheduler-field">
+                        <label for="sessions">Sessions per day</label>
+                        <input class="form-control" type="number" id="sessions" name="sessions" min="1" max="4" value="{{ sessions }}" required>
+                    </div>
+                    <div class="scheduler-field">
+                        <label for="hours">Hours per session</label>
+                        <input class="form-control" type="number" id="hours" name="hours" min="1" max="12" value="{{ hours }}" required>
+                    </div>
+                </div>
+
+                <div class="scheduler-selection">
+                    <div class="scheduler-selection-heading">
+                        <div>
+                            <h3>Available rooms</h3>
+                            <p>Select one or more rooms for every session.</p>
+                        </div>
+                        <a href="{% url 'rooms_data' %}">Manage rooms</a>
+                    </div>
+                    <div class="scheduler-choice-list">
+                        {% for option in room_options %}
+                            <label class="scheduler-choice">
+                                <input type="checkbox" name="rooms" value="{{ option.room.room_number }}" {% if option.selected %}checked{% endif %}>
+                                <span><strong>{{ option.room.room_number }}</strong><small>{{ option.room.seats }} seats · Floor {{ option.room.floor_number }}</small></span>
+                            </label>
+                        {% empty %}
+                            <p class="scheduler-empty">No available rooms. Add rooms to continue.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="scheduler-selection">
+                    <div class="scheduler-selection-heading">
+                        <div>
+                            <h3>Invigilators</h3>
+                            <p>Select at least one faculty member per room.</p>
+                        </div>
+                        <a href="/sch/input/">Upload faculty</a>
+                    </div>
+                    <div class="scheduler-choice-list">
+                        {% for option in faculty_options %}
+                            <label class="scheduler-choice">
+                                <input type="checkbox" name="faculty" value="{{ option.member.pk }}" {% if option.selected %}checked{% endif %}>
+                                <span><strong>{{ option.member.Name }}</strong><small>ID {{ option.member.FacultyId }} · {{ option.member.get_Dept_display|default:option.member.Dept }} · {{ option.member.WorkingHours }} assigned hours</small></span>
+                            </label>
+                        {% empty %}
+                            <p class="scheduler-empty">No working faculty available. Upload faculty records to continue.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="scheduler-actions">
+                    <button class="btn btn-primary" type="submit" name="action" value="generate">Generate Schedule</button>
+                    {% if schedule %}
+                        <button class="btn btn-outline-primary" type="submit" name="action" value="download">Download Excel</button>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="scheduler-panel scheduler-results" aria-labelledby="schedule-results-title">
+                <div class="scheduler-panel-heading">
+                    <div>
+                        <p class="scheduler-eyebrow">ROSTER</p>
+                        <h2 id="schedule-results-title">Generated schedule</h2>
+                    </div>
+                    {% if schedule %}<span class="scheduler-result-count">{{ schedule|length }} DUTIES</span>{% endif %}
+                </div>
+                {% if schedule %}
+                    <div class="scheduler-result-summary">
+                        <strong>{{ exam_name }}</strong>
+                        <span>{{ start_date }} · {{ selected_room_count }} rooms · {{ days }} days</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table scheduler-table align-middle">
+                            <thead>
+                                <tr><th>Day / Date</th><th>Session</th><th>Room</th><th>Invigilator</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in schedule %}
+                                    <tr>
+                                        <td><strong>Day {{ assignment.day_number }}</strong><small>{{ assignment.exam_date|date:'M j, Y' }}</small></td>
+                                        <td>{{ assignment.session_name }}</td>
+                                        <td>{{ assignment.room_number }}</td>
+                                        <td><strong>{{ assignment.faculty_name }}</strong><small>ID {{ assignment.faculty_id }}</small></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="scheduler-footnote">Faculty are assigned once per session and balanced by current workload. No emails are sent automatically.</p>
+                {% else %}
+                    <div class="scheduler-empty-state">
+                        <span class="scheduler-empty-icon" aria-hidden="true">▦</span>
+                        <h3>Your roster will appear here</h3>
+                        <p>Choose the exam details, rooms, and faculty, then generate a schedule.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </form>
+    </main>
+</body>
+</html>
